@@ -325,6 +325,36 @@ correctness gaps between the mock/contract layer and the real library surface.
 
 ---
 
+## Phase 10: CI/CD Fixes — Discovered During Pipeline Review (2026-12-29)
+
+**Urgent**: T065 affects users now. A fresh install of the published
+`FinRatioAnalysis[mcp]==0.2.4` crashes on startup.
+
+- [ ] **T065** Pin `mcp>=1.2,<2` in `pyproject.toml` (`mcp` 2.x renamed `FastMCP`,
+  so `mcp.server.fastmcp` fails to import). Refresh `uv.lock`, bump to 0.2.5 and
+  update `CHANGELOG.md`. Publishing the release is a separate decision.
+
+- [ ] **T066** Fix `.github/workflows/tests.yml`: run the MCP step with
+  `-m "not integration"`; move the bank, live and recent-IPO tests into the single
+  integration job (Ubuntu, 3.12); run `tests_mcp/test_checkpoint.py` in the normal
+  MCP step (today it is ignored there, and `-m integration` selects none of its
+  tests, which exits with code 5).
+
+- [ ] **T067** [P] [tests] Fix stale
+  `test_compare_ipo_vs_established_data_availability`: ARM and AAPL now both
+  return 5 yearly periods, so `ipo_periods < established_periods` fails.
+
+- [ ] **T068** Gate publishing on tests in `publish-to-pypi.yml` (after T065–T067,
+  so network flakes do not block releases). Consider protecting `main` and adding
+  approval rules to the `pypi` environment.
+
+- [ ] **T069** [P] Cleanup: update the Node 20 based action versions; sync
+  `finratioanalysis_mcp.__version__` (still 0.1.0); add 0.2.2 and 0.2.3 to the
+  changelog; test Python 3.13 or stop advertising it; add a timeout to the FRED
+  `requests.get`.
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase dependencies
