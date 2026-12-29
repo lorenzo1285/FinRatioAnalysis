@@ -26,7 +26,7 @@ classifiers = [
     "Topic :: Office/Business :: Financial :: Investment",
 ]
 dependencies = [
-    "yfinance",
+    "yfinance>=1.9.0",
     "numpy",
     "pandas",
     "plotly",
@@ -44,7 +44,7 @@ Changelog = "https://github.com/lorenzo1285/FinRatioAnalysis/blob/main/CHANGELOG
 
 [project.optional-dependencies]
 mcp = [
-    "mcp>=1.2",
+    "mcp>=1.2,<2",
     "pydantic>=2",
     "pydantic-settings>=2",
 ]
