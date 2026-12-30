@@ -264,7 +264,8 @@ class TestRecentIPOIntegration:
         print(f"  {RECENT_IPO_TICKER} (IPO {IPO_DATE_INFO}): {ipo_periods} yearly periods")
         print(f"  AAPL (established): {established_periods} yearly periods")
 
-        assert ipo_periods < established_periods, \
-            "Recent IPO should have fewer periods than established company"
+        # A recent IPO gains a period every year until both reach Yahoo's history limit
+        assert ipo_periods <= established_periods, \
+            "Recent IPO should not have more periods than established company"
         assert ipo_periods >= 1, "IPO should have at least one period"
         assert established_periods >= 5, "Established company should have many periods"

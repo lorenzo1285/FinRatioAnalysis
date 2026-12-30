@@ -34,10 +34,9 @@ jobs:
     
     - name: Run MCP server tests
       run: |
-        pytest tests_mcp/ -v --ignore=tests_mcp/test_checkpoint.py
+        pytest tests_mcp/ -v
     
     - name: Run integration tests (only on Python 3.12 Ubuntu)
       if: matrix.python-version == '3.12' && matrix.os == 'ubuntu-latest'
       run: |
         pytest tests/test_integration_real_data.py -v -m integration
-        pytest tests_mcp/test_checkpoint.py -v -m integration

@@ -205,6 +205,25 @@ class TestErrorHandlingRealData:
             FinRatioAnalysis('INVALIDXXX', 'yearly')
 
 
+@pytest.mark.integration
+class TestStatementRowContract:
+    """Fails when Yahoo or yfinance stops providing a row every ratio depends on."""
+
+    @pytest.mark.parametrize("ticker", ["AAPL", "JPM", "XOM", "KO"])
+    @pytest.mark.parametrize("freq", ["yearly", "quarterly"])
+    def test_income_statement_rows_present(self, ticker, freq):
+        import yfinance as yf
+
+        required = {"TotalRevenue", "NetIncome", "GrossProfit", "OperatingIncome"}
+        if ticker == "JPM":
+            # Banks do not report these two
+            required -= {"GrossProfit", "OperatingIncome"}
+
+        rows = set(yf.Ticker(ticker).get_income_stmt(freq=freq).index)
+
+        assert not required - rows, f"{ticker} {freq} is missing {sorted(required - rows)}"
+
+
 if __name__ == "__main__":
     # Run integration tests directly
     pytest.main([__file__, "-v", "-s", "-m", "integration"])
