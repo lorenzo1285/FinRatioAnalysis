@@ -21,6 +21,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.2.3] - 2026-04-17
+
+### Added
+- Download statistics badges in the README.
+
+---
+
+## [0.2.2] - 2026-04-17
+
+### Changed
+- MCP documentation included in the PyPI package description.
+
+### Fixed
+- Dependencies moved to the correct section of `pyproject.toml`.
+
+---
+
 ## [0.2.1] - 2026-04-17
 
 ### Added

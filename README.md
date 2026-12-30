@@ -33,6 +33,7 @@ A comprehensive Python package for financial ratio analysis and fundamental anal
 - Return on Capital Employed (ROCE)
 - **NEW: Return on Invested Capital (ROIC)** - Quality metric for capital efficiency
 - Gross Margin, Operating Margin, Net Profit Margin
+- Gross Profit to Assets (quality factor)
 
 **Valuation & Growth Metrics:**
 - **NEW: Historical P/E Ratio** - Time series of Price-to-Earnings
@@ -66,12 +67,13 @@ A comprehensive Python package for financial ratio analysis and fundamental anal
 - Altman Z-Score (bankruptcy prediction)
 - Capital Asset Pricing Model (CAPM)
 - Sharpe Ratio
+- 12-1 month price momentum
 - Weighted Average Cost of Capital (WACC)
 
 **Special Features:**
 - ✅ **VCG (Value, Quality, Growth) Analysis Framework**
 - ✅ **Historical valuation metrics with time series data**
-- ✅ Supports both tech companies and financial institutions (banks)
+- ✅ Works with non-financial companies; bank and insurer support is partial (see [Supported Company Types](#supported-company-types))
 - ✅ Automatic fallback logic for missing financial data
 - ✅ Quarterly and yearly data frequency
 - ✅ Interactive Z-Score visualization with Plotly
@@ -92,11 +94,13 @@ pip install "FinRatioAnalysis[mcp]"
 ```
 
 **Dependencies** (automatically installed):
-- `yfinance` - Real-time financial data
+- `yfinance` (1.9.0 or later) - Financial data from Yahoo Finance
 - `pandas` - Data manipulation
 - `numpy` - Numerical operations
 - `plotly` - Interactive visualizations
 - `requests` - API calls
+
+The `[mcp]` extra requires `mcp` 1.x (`>=1.2,<2`).
 
 ## Quick Start
 
@@ -355,6 +359,7 @@ Returns profitability metrics with dates as index:
 - `ROCE` - Return on Capital Employed
 - **`ROIC`** - Return on Invested Capital (NEW)
 - `GrossMargin`, `OperatingMargin`, `NetProfit`
+- `GrossProfitToAssets`
 
 #### `efficiency_ratios() -> pd.DataFrame`
 Returns efficiency metrics with dates as index:
@@ -407,28 +412,27 @@ Returns CAPM metrics (single row):
 Returns Weighted Average Cost of Capital (single row):
 - `Symbol`, `WACC`
 
+#### `momentum() -> pd.DataFrame`
+Returns price momentum (single row):
+- `Symbol`, `momentum_12_1` - 12-month return ending one month ago; `NaN` with less than about 13 months of prices
+
 ## Supported Company Types
 
 The package intelligently handles different types of companies:
 
 **Tech/Manufacturing Companies:** Full metrics including ROCE, ROIC, Gross Margin, Operating Margin, FCF Margin
 
-**Financial Institutions (Banks):** Automatically adapts metrics - uses alternative calculations when standard fields (like GrossProfit, CurrentLiabilities) are unavailable
+**Banks and insurers:** Partial support. Some return ratios are `NaN` where a field such as `GrossProfit` is not reported, but `efficiency_ratios()`, `liquidity_ratios()`, `ccc()` and `z_score()` can raise `KeyError`.
+
+**Non-US companies:** The library does not convert currencies. Where a company reports in one currency and trades in another (for example `SHEL.L` or `SHOP.TO`), ratios that combine market value with statement figures are wrong.
 
 ## What's New in Latest Version
 
-### VCG (Value, Quality, Growth) Metrics
-- **ROIC** - Added to `return_ratios()` for quality assessment
-- **Historical Valuation Metrics** - New `historical_valuation_metrics()` method provides time series of P/E, EV/EBITDA, and FCF Yield
-- **FCF Margin** - Added to `efficiency_ratios()` to measure cash flow efficiency
-- **Reinvestment Rate** - Added to `efficiency_ratios()` to track growth capital allocation
-- **Enhanced Valuation** - `valuation_growth_metrics()` now includes EV/EBITDA and FCF Yield
+**0.2.5** fixes two problems that broke existing installs:
+- Requires `yfinance>=1.9.0`; older versions no longer return total revenue
+- Requires `mcp<2`; `mcp` 2.x stopped the MCP server from starting
 
-### Key Improvements
-- All VCG metrics support both yearly and quarterly analysis
-- Historical valuation metrics match the format of other ratio methods (dates in index)
-- Automatic timezone handling for stock price data
-- Comprehensive error handling and fallback logic
+Upgrade with `pip install -U FinRatioAnalysis`.
 
 ## Testing
 
@@ -504,24 +508,14 @@ Please ensure all tests pass before submitting a PR!
 
 ## Changelog
 
-### Version 0.2.1 (April 2026) - Current Release
+### Version 0.2.5 (December 2026) - Current Release
+- 🐛 Require `yfinance>=1.9.0` and `mcp<2`
 
-**Major Features:**
-- 🆕 **MCP Server Support** - Enable LLM integration with Claude Desktop and other MCP clients
-  - 11 financial analysis tools exposed via Model Context Protocol
-  - Natural language querying of financial ratios
-  - Structured JSON and Markdown response formats
-  - See [CHANGELOG.md](CHANGELOG.md) for complete details
+### Version 0.2.4 (May 2026)
+- ✨ `GrossProfitToAssets` in `return_ratios()`
+- ✨ New `momentum()` method
 
-**Enhancements:**
-- ✨ Added VCG (Value, Quality, Growth) analysis framework
-- ✨ New method: `historical_valuation_metrics()` - Time series P/E, EV/EBITDA, FCF Yield
-- ✨ Enhanced `return_ratios()` - Added ROIC (Return on Invested Capital)
-- ✨ Enhanced `efficiency_ratios()` - Added FCF Margin and Reinvestment Rate
-- ✨ Enhanced `valuation_growth_metrics()` - Added EV/EBITDA and FCF Yield
-- 🐛 Fixed timezone compatibility issues in historical price lookups
-- 📚 Updated documentation with VCG examples and API reference
-- 📚 Enhanced example notebook with quarterly/yearly comparisons
-- 🧪 Comprehensive test suite: 273 tests (library + MCP server)
+### Version 0.2.1 (April 2026)
+- 🆕 MCP server with 11 financial analysis tools
 
 For detailed version history, see [CHANGELOG.md](CHANGELOG.md).
